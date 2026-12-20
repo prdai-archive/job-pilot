@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "submission_mode": "confirm_before_submit",
+  "submission_mode_options": [
+    "confirm_before_submit",
+    "auto_submit"
+  ],
+  "target_roles": [
+    "Software Engineer",
+    "AI/ML Engineer",
+    "Platform Engineer",
+    "Software Engineering Intern"
+  ],
+  "target_locations": [
+    "Remote"
+  ],
+  "exclude_companies": [],
+  "exclude_keywords": [
+    "Unpaid",
+    "Senior Staff",
+    "Principal",
+    "Director",
+    "VP"
+  ],
+  "min_fit_score": 65,
+  "max_applications_per_run": 10,
+  "generate_cover_letter": "when_requested_or_optional",
+  "preferred_boards": [
+    "Greenhouse",
+    "Lever",
+    "Ashby",
+    "LinkedIn",
+    "Wellfound",
+    "Y Combinator Work at a Startup",
+    "Company Careers"
+  ]
+}

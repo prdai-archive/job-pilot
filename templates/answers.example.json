@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "work_authorization": {
+    "authorized_countries": ["United States"],
+    "requires_visa_sponsorship": "NEED_USER_INPUT",
+    "willing_to_relocate": "NEED_USER_INPUT",
+    "remote_preference": "Remote / Hybrid / Onsite — NEED_USER_INPUT"
+  },
+  "compensation_and_timing": {
+    "desired_salary": "NEED_USER_INPUT",
+    "currency": "USD",
+    "earliest_start_date": "NEED_USER_INPUT",
+    "notice_period": "NEED_USER_INPUT"
+  },
+  "eeo_voluntary_self_id": {
+    "policy": "Decline to self-identify unless user explicitly configured values below",
+    "gender": "Decline to self-identify",
+    "race_ethnicity": "Decline to self-identify",
+    "veteran_status": "Decline to self-identify",
+    "disability_status": "Decline to self-identify"
+  },
+  "standard_answers": {
+    "how_did_you_hear": "Company careers page / Online job board",
+    "over_18": "Yes"
+  },
+  "custom_qa": []
+}

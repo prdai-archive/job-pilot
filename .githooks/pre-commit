@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Pre-commit privacy guard: prevent personal CVs, profiles, or tracker DBs
+# from ever being committed to the public OSS repository.
+
+REPO_ROOT="$(git rev-parse --show-toplevel)"
+cd "$REPO_ROOT"
+
+STAGED_FILES="$(git diff --cached --name-only --diff-filter=ACMR)"
+
+if [ -z "$STAGED_FILES" ]; then
+  exit 0
+fi
+
+BLOCKED=0
+
+while IFS= read -r file; do
+  case "$file" in
+    private/*|*/private/*)
+      echo "❌ BLOCKED: Refusing to commit private path: $file"
+      BLOCKED=1
+      ;;
+    *.pdf|*.docx|*.doc|*.sqlite|*.sqlite3|*.db|.env|.env.*)
+      echo "❌ BLOCKED: Refusing to commit restricted file type: $file"
+      BLOCKED=1
+      ;;
+  esac
+done <<< "$STAGED_FILES"
+
+if [ "$BLOCKED" -ne 0 ]; then
+  echo ""
+  echo "Personal CVs, profiles, answers, and tracker databases must stay inside private/ (gitignored)."
+  exit 1
+fi
+
+if command -v python3 >/dev/null 2>&1 && [ -f "$REPO_ROOT/scripts/apply.py" ]; then
+  python3 "$REPO_ROOT/scripts/apply.py" check-privacy --staged
+fi
