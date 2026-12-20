@@ -39,7 +39,6 @@ job-pilot/
 │   ├── job-hunt/                    # Coordinator: parallel discovery + application swarm
 │   ├── job-apply/                   # Worker: isolated-tab preview_* ATS playbooks
 │   └── tailor-materials/            # Grounded, anti-slop cover letters & screening answers
-├── templates/                       # Fictional example Markdown templates (public OSS)
 └── private/                         # GITIGNORED — your CV, profile, answers, tracker & drafts
 ```
 

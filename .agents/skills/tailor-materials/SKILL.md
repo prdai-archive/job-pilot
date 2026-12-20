@@ -11,7 +11,7 @@ Automate "the bullshit" — cover letters, "Why this company?" boxes, and techni
 
 1. Read `private/profile.md` (source of truth for every role, date, metric, project, publication, and award).
 2. Read `private/answers.md` (saved reusable answers).
-3. Read `private/cover-letter-style.md` (or fall back to `templates/cover-letter-style.example.md`).
+3. Read `private/cover-letter-style.md` (if missing, use the rules in this skill).
 4. Save the target JD summary to `private/artifacts/<company-slug>-<role-slug>/jd.md`.
 
 ## Grounding & Anti-Slop Rules

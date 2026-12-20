@@ -4,7 +4,7 @@
 
 ## 1. Non-Negotiable Privacy Rules
 1. **Everything personal lives inside `private/`** (`private/cv/CV.pdf`, `private/profile.md`, `private/answers.md`, `private/preferences.md`, `private/applications.md`, `private/artifacts/`). `private/` is strictly `.gitignore`d.
-2. **NEVER write personal data into tracked files**, commit messages, PR descriptions, or public `templates/`.
+2. **NEVER write personal data into tracked files**, commit messages, or PR descriptions.
 3. Verify `git status --short` shows zero `private/` files before committing anything.
 
 ## 2. Thread Routing
