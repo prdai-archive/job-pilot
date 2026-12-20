@@ -13,7 +13,6 @@ Convert the user's CV into clean, local-only Markdown inside `private/` so every
    - `private/cv/`
    - `private/artifacts/`
    - `private/screenshots/`
-   - Ensure git hook is active: `git config core.hooksPath .githooks`.
 2. **Copy the CV locally**:
    - Copy the attached CV PDF into `private/cv/CV.pdf`.
    - If the user has role-specific CV variants, store them under `private/cv/` and list them in `private/profile.md`.

@@ -13,7 +13,7 @@ No Python scripts, no scrapers, no bloated dependencies. Drop your CV into the g
 - **100% computer use via `preview_*`**: Watch every worker live inside T3 Code's Preview pane and reuse your logged-in browser profiles.
 - **Ask once, remember forever**: New ATS questions (visa sponsorship, salary, start date, notice period) are saved straight into `private/answers.md` so every future worker reuses them.
 - **Automates "the bullshit" without hallucinating**: Generates concise, engineering-grade cover letters, founder notes, and screening answers strictly grounded in `private/profile.md`.
-- **Strict local privacy**: Everything personal lives in `private/` (`.gitignore`d + enforced by a pure-bash `.githooks/pre-commit` + GitHub Actions privacy check).
+- **Strict local privacy**: Everything personal lives in `private/` (`.gitignore`d, never committed).
 - **Visual pipeline & scheduling**: Renders live HTML dashboards from `private/applications.md` via `html_preview` / `html_render`, and supports recurring runs via `schedule_task`.
 
 ## Quick Start
@@ -21,7 +21,6 @@ No Python scripts, no scrapers, no bloated dependencies. Drop your CV into the g
 ```bash
 git clone https://github.com/prdai-archive/job-pilot.git
 cd job-pilot
-git config core.hooksPath .githooks
 ```
 
 1. **Open `job-pilot` in T3 Code** and attach your CV PDF in a thread:
@@ -41,14 +40,12 @@ job-pilot/
 │   ├── job-apply/                   # Worker: isolated-tab preview_* ATS playbooks
 │   └── tailor-materials/            # Grounded, anti-slop cover letters & screening answers
 ├── templates/                       # Fictional example Markdown templates (public OSS)
-├── .githooks/pre-commit             # Pure-bash privacy guard blocking private/, PDFs & real PII
-├── .github/workflows/privacy.yml    # CI privacy verification
 └── private/                         # GITIGNORED — your CV, profile, answers, tracker & drafts
 ```
 
 ## Privacy & Safety Guarantees
 
-- **`private/` is gitignored** and blocked by `.githooks/pre-commit`.
+- **`private/` is gitignored**, so your CV, profile, answers and tracker never leave your machine.
 - **Safe submission default**: `private/preferences.md` defaults to `confirm_before_submit` so workers fill forms in parallel and pause for a single batch OK before final Submit. Switch to `auto_submit` only when you want hands-free submission.
 - **No CAPTCHA bypass & no chat passwords**: CAPTCHAs/2FA pause visibly in that worker's Preview tab; credentials use direct sign-in or T3 Code's `request_secret` card.
 

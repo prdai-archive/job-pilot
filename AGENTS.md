@@ -3,7 +3,7 @@
 `job-pilot` is a pure skill-driven, privacy-locked, **multi-agent swarm** workspace for autonomous job discovery and computer-use applications — fine-tuned for the **T3 Code** harness. No Python scripts, no scrapers, no external runtimes: everything runs natively through T3 Code's parallel agents (`delegate_task` / native subagents), live shared browser (`preview_*`), and Markdown state inside `private/`.
 
 ## 1. Non-Negotiable Privacy Rules
-1. **Everything personal lives inside `private/`** (`private/cv/CV.pdf`, `private/profile.md`, `private/answers.md`, `private/preferences.md`, `private/applications.md`, `private/artifacts/`). `private/` is strictly `.gitignore`d and blocked by `.githooks/pre-commit`.
+1. **Everything personal lives inside `private/`** (`private/cv/CV.pdf`, `private/profile.md`, `private/answers.md`, `private/preferences.md`, `private/applications.md`, `private/artifacts/`). `private/` is strictly `.gitignore`d.
 2. **NEVER write personal data into tracked files**, commit messages, PR descriptions, or public `templates/`.
 3. Verify `git status --short` shows zero `private/` files before committing anything.
 
