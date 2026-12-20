@@ -1,0 +1,30 @@
+# Strictly private local candidate data — NEVER commit
+private/
+private/**
+
+# Personal documents & application databases
+*.pdf
+*.docx
+*.doc
+*.sqlite
+*.sqlite3
+*.db
+*.db-wal
+*.db-shm
+
+# Secrets & local overrides
+.env
+.env.*
+!.env.example
+*.local.json
+*.local.yaml
+
+# Python / Node / OS artifacts
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+node_modules/
+.DS_Store
+.pytest_cache/
+.ruff_cache/
