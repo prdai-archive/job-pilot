@@ -1,6 +1,6 @@
 # job-pilot — T3 Code Agent Instructions
 
-`job-pilot` is a pure skill-driven, privacy-locked, **multi-agent swarm** workspace for autonomous job discovery and computer-use applications — fine-tuned for the **T3 Code** harness. No Python scripts, no scrapers, no external runtimes: everything runs natively through T3 Code's parallel agents (`delegate_task` / native subagents), live shared browser (`preview_*`), and Markdown state inside `private/`.
+`job-pilot` is a skill-driven **multi-agent swarm** workspace for autonomous job discovery and computer-use applications, built for the **T3 Code** harness. Everything runs through T3 Code's parallel agents (`delegate_task` / native subagents), live shared browser (`preview_*`), and Markdown state inside `private/`.
 
 ## 1. Non-Negotiable Privacy Rules
 1. **Everything personal lives inside `private/`** (`private/cv/CV.pdf`, `private/profile.md`, `private/answers.md`, `private/preferences.md`, `private/applications.md`, `private/artifacts/`). `private/` is strictly `.gitignore`d.
@@ -22,7 +22,7 @@ Always use a **Coordinator + Parallel Worker Swarm** for multi-job runs:
 - **Tab isolation rule (CRITICAL)**: Every parallel worker opening a browser MUST call:
   `preview_open(url="<job_url>", reuseExistingTab=false, open=true)`
   and pass ONLY its own returned `tabId` to every subsequent `preview_snapshot`, `preview_act`, `preview_wait_for`, `preview_navigate`, and `t3_preview_close` call.
-- **Batched human-in-the-loop**: Collect all `ready_to_submit`, `needs_user_input`, and `needs_captcha_or_login` results from a wave and present **one concise grouped summary** to the user (instead of interrupting one job at a time). Save new answers once to `private/answers.md`, then unblock waiting workers in parallel.
+- **Batched human-in-the-loop**: Collect all `ready_to_submit`, `needs_user_input`, and `needs_captcha_or_login` results from a wave and present **one concise grouped summary** to the user. Save new answers once to `private/answers.md`, then unblock waiting workers in parallel.
 - **Delegation tool selection**: Follow T3 Code orchestration rules — use native subagents when workers use your own provider/model with no custom settings, or `delegate_task` (after calling `orchestrator_capabilities` once per thread) for cross-provider models, user-asked settings, or background fan-out past native slots. Never poll delegates; let completions wake you.
 
 ## 4. T3 Code Computer-Use & Safety Rules
