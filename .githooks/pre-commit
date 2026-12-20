@@ -1,39 +1,82 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Pre-commit privacy guard: prevent personal CVs, profiles, or tracker DBs
-# from ever being committed to the public OSS repository.
+# Pure-bash privacy guard: blocks committing private/, CVs, DBs, secrets,
+# or real (non-example) email addresses and international phone numbers.
+# Pass --repo to scan all tracked files (used by CI); default scans staged files.
 
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 cd "$REPO_ROOT"
 
-STAGED_FILES="$(git diff --cached --name-only --diff-filter=ACMR)"
+MODE="${1:---staged}"
 
-if [ -z "$STAGED_FILES" ]; then
+if [ "$MODE" = "--repo" ]; then
+  FILES="$(git ls-files)"
+else
+  FILES="$(git diff --cached --name-only --diff-filter=ACMR)"
+fi
+
+if [ -z "$FILES" ]; then
+  echo "Privacy check passed (0 files)."
   exit 0
 fi
 
 BLOCKED=0
+COUNT=0
 
 while IFS= read -r file; do
+  [ -z "$file" ] && continue
+  COUNT=$((COUNT + 1))
+
   case "$file" in
     private/*|*/private/*)
-      echo "❌ BLOCKED: Refusing to commit private path: $file"
+      echo "BLOCKED: private path must never be committed: $file" >&2
       BLOCKED=1
+      continue
       ;;
     *.pdf|*.docx|*.doc|*.sqlite|*.sqlite3|*.db|.env|.env.*)
-      echo "❌ BLOCKED: Refusing to commit restricted file type: $file"
-      BLOCKED=1
+      if [ "$(basename "$file")" != ".env.example" ]; then
+        echo "BLOCKED: restricted file type/name: $file" >&2
+        BLOCKED=1
+        continue
+      fi
       ;;
   esac
-done <<< "$STAGED_FILES"
+
+  [ -f "$file" ] || continue
+  [ -L "$file" ] && continue
+
+  if [ "$MODE" = "--repo" ]; then
+    CONTENT="$(cat "$file")"
+  else
+    CONTENT="$(git show ":$file" 2>/dev/null || cat "$file")"
+  fi
+
+  # Check for real (non-example) email addresses
+  BAD_EMAILS="$(printf '%s\n' "$CONTENT" \
+    | grep -Eo '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}' \
+    | grep -Eiv '@(example\.(com|org|net)|users\.noreply\.github\.com|localhost)$' \
+    || true)"
+  if [ -n "$BAD_EMAILS" ]; then
+    echo "BLOCKED: non-example email in $file: $(echo "$BAD_EMAILS" | tr '\n' ' ')" >&2
+    BLOCKED=1
+  fi
+
+  # Check for real (non-555-01xx) international phone numbers
+  BAD_PHONES="$(printf '%s\n' "$CONTENT" \
+    | grep -Eo '\+[1-9][0-9 -]{7,16}[0-9]' \
+    | grep -Ev '555-?01' \
+    || true)"
+  if [ -n "$BAD_PHONES" ]; then
+    echo "BLOCKED: possible personal phone number in $file: $(echo "$BAD_PHONES" | tr '\n' ' ')" >&2
+    BLOCKED=1
+  fi
+done <<< "$FILES"
 
 if [ "$BLOCKED" -ne 0 ]; then
-  echo ""
-  echo "Personal CVs, profiles, answers, and tracker databases must stay inside private/ (gitignored)."
+  echo "" >&2
+  echo "Personal CVs, profiles, answers, and application logs must stay inside private/ (gitignored)." >&2
   exit 1
 fi
 
-if command -v python3 >/dev/null 2>&1 && [ -f "$REPO_ROOT/scripts/apply.py" ]; then
-  python3 "$REPO_ROOT/scripts/apply.py" check-privacy --staged
-fi
+echo "Privacy check passed ($COUNT file(s) scanned)."

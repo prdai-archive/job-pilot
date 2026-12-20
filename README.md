@@ -1,83 +1,56 @@
 # job-pilot
 
-An open-source, privacy-first autonomous job discovery and computer-use application workspace fine-tuned for the **T3 Code** harness.
+A zero-dependency, skill-driven, **multi-agent swarm** workspace for autonomous job discovery and computer-use applications — fine-tuned for the **T3 Code** harness.
 
-Drop your CV into a gitignored `private/` folder, open a thread in T3 Code, tell the agent what roles and regions you want, and let it discover roles, deduplicate applications, generate grounded non-slop cover letters & screening answers, and fill out ATS forms using T3 Code's shared browser (`preview_*`) — pausing cleanly whenever it needs a new fact from you, a login, or a CAPTCHA.
+No Python scripts, no scrapers, no bloated dependencies. Drop your CV into the gitignored `private/` folder, open a thread in T3 Code, tell the agent what roles and areas you want, and it fans out a **swarm of parallel agents** using T3 Code's live shared browser (`preview_*`) — discovering roles across boards simultaneously, tailoring non-slop cover letters & screening answers, and filling multiple ATS forms in parallel tabs while batching any questions, logins, or CAPTCHAs cleanly for you.
 
 ## Why T3 Code–Native?
 
-- **Shared live browser (`preview_*`)**: Watch the agent fill Greenhouse, Lever, Ashby, Workday, LinkedIn, and Wellfound forms in real time inside T3 Code's Preview pane — and take over effortlessly for OAuth logins or CAPTCHAs.
-- **Ask once, remember forever**: Whenever an application asks something not on your CV (visa sponsorship, earliest start date, salary range, notice period), the agent asks you once and stores the answer locally in `private/answers.json` for every future application.
-- **Automates "the bullshit" without fabricating**: Generates concise, human-sounding cover letters, "Why this company?" blurbs, and screening answers strictly grounded in your real CV (`private/profile.json`), plus zero-dependency ATS-clean PDFs.
-- **Strict local privacy**: Every personal file lives inside `private/` (`.gitignore`d, enforced by `.githooks/pre-commit` and CI privacy checks). Fork or contribute freely without risking PII leaks.
-- **Pipeline dashboards & scheduling**: Renders live HTML pipeline reports via T3 Code's `html_preview` / `html_render` and supports recurring job scouting via `schedule_task`.
+- **Multi-agent swarm speed**:
+  - **Wave 1 (Discovery Scouts)**: 3–5 parallel scouts sweep Ashby, Greenhouse, Lever, YC, LinkedIn, and Wellfound simultaneously.
+  - **Wave 2 (Application Workers)**: 3–6 parallel computer-use workers each open an isolated tab (`preview_open(reuseExistingTab=false)` + dedicated `tabId`), tailor materials, attach your CV, and fill forms at the same time.
+  - **Batched human-in-the-loop**: The coordinator collects missing questions, CAPTCHAs, or submit confirmations across the entire wave and asks you **once** instead of nagging job-by-job.
+- **100% computer use via `preview_*`**: Watch every worker live inside T3 Code's Preview pane and reuse your logged-in browser profiles.
+- **Ask once, remember forever**: New ATS questions (visa sponsorship, salary, start date, notice period) are saved straight into `private/answers.md` so every future worker reuses them.
+- **Automates "the bullshit" without hallucinating**: Generates concise, engineering-grade cover letters, founder notes, and screening answers strictly grounded in `private/profile.md`.
+- **Strict local privacy**: Everything personal lives in `private/` (`.gitignore`d + enforced by a pure-bash `.githooks/pre-commit` + GitHub Actions privacy check).
+- **Visual pipeline & scheduling**: Renders live HTML dashboards from `private/applications.md` via `html_preview` / `html_render`, and supports recurring runs via `schedule_task`.
 
 ## Quick Start
 
 ```bash
 git clone https://github.com/prdai-archive/job-pilot.git
 cd job-pilot
-./scripts/setup.sh
+git config core.hooksPath .githooks
 ```
 
-1. **Add your CV locally** (never committed):
-   ```bash
-   cp /path/to/your-cv.pdf private/cv/CV.pdf
-   ```
-2. **Open `job-pilot` in T3 Code** and start a thread:
-   > "Ingest `private/cv/CV.pdf` into my private profile."
-3. **Start applying**:
-   > "Find AI/ML and Software Engineering roles in London or Remote (intern/new-grad), tailor answers, and start applying."
+1. **Open `job-pilot` in T3 Code** and attach your CV PDF in a thread:
+   > "Set up my private profile from this CV."
+2. **Kick off a swarm**:
+   > "Find AI/ML and Software Engineering roles in London or Remote and keep applying."
 
 ## Repository Layout
 
 ```text
 job-pilot/
-├── AGENTS.md                        # Master harness instructions for T3 Code
+├── AGENTS.md                        # Master T3 Code swarm & computer-use runbook
 ├── CLAUDE.md                        # Companion pointer for Claude-based runs
 ├── .agents/skills/                  # Agent skills (symlinked in .claude/skills/)
-│   ├── cv-ingest/                   # Parse user CV PDF into private/profile.json
-│   ├── job-hunt/                    # End-to-end discovery -> score -> tailor -> apply loop
-│   ├── job-apply/                   # T3 Code preview_* computer-use ATS playbooks
-│   └── tailor-materials/            # Anti-slop cover letters, screening answers & PDFs
-├── scripts/
-│   ├── apply.py                     # Zero-dependency Python CLI (tracker, Q&A, PDF, dashboard, privacy)
-│   └── setup.sh                     # Local workspace bootstrap + git hook install
-├── templates/                       # Fictional example schemas committed to OSS
-├── tests/                           # Unit tests for CLI, dedupe, privacy guard, PDF writer
-├── .githooks/pre-commit             # Blocks committing private/, PDFs, SQLite, or real PII
-└── private/                         # GITIGNORED — your CV, profile, answers, tracker DB, artifacts
+│   ├── cv-ingest/                   # Parse user CV into private/profile.md
+│   ├── job-hunt/                    # Coordinator: parallel discovery + application swarm
+│   ├── job-apply/                   # Worker: isolated-tab preview_* ATS playbooks
+│   └── tailor-materials/            # Grounded, anti-slop cover letters & screening answers
+├── templates/                       # Fictional example Markdown templates (public OSS)
+├── .githooks/pre-commit             # Pure-bash privacy guard blocking private/, PDFs & real PII
+├── .github/workflows/privacy.yml    # CI privacy verification
+└── private/                         # GITIGNORED — your CV, profile, answers, tracker & drafts
 ```
 
 ## Privacy & Safety Guarantees
 
 - **`private/` is gitignored** and blocked by `.githooks/pre-commit`.
-- **`python3 scripts/apply.py check-privacy --repo`** runs in CI to catch accidentally staged PDFs, SQLite DBs, real emails, or phone numbers.
-- **Safe submission default**: `private/preferences.json` defaults to `"submission_mode": "confirm_before_submit"` so you review filled forms before clicking Submit. Switch to `"auto_submit"` only if you explicitly want hands-free submission.
-- **No CAPTCHA bypass & no chat passwords**: CAPTCHAs/2FA pause for you in the live T3 Preview pane; credentials use T3 Code's `request_secret` card or direct browser sign-in.
-
-## CLI Reference
-
-Requires only Python 3.9+ (zero third-party dependencies).
-
-```bash
-python3 scripts/apply.py init                     # Create private/ workspace & install pre-commit hook
-python3 scripts/apply.py check-privacy --repo     # Verify zero private data is tracked
-python3 scripts/apply.py answers missing          # List NEED_USER_INPUT fields
-python3 scripts/apply.py answers set --path work_authorization.requires_visa_sponsorship --value "Yes"
-python3 scripts/apply.py answers add-qa --question "..." --answer "..." --tags "workday"
-python3 scripts/apply.py jobs add --company "..." --role "..." --url "..." --board "Ashby" --fit-score 88
-python3 scripts/apply.py jobs list
-python3 scripts/apply.py jobs stats
-python3 scripts/apply.py render-pdf --input private/artifacts/slug/cover-letter.md --output private/artifacts/slug/cover-letter.pdf
-python3 scripts/apply.py report --output private/dashboard.html
-```
-
-## Running Tests
-
-```bash
-python3 -m unittest discover -s tests -v
-```
+- **Safe submission default**: `private/preferences.md` defaults to `confirm_before_submit` so workers fill forms in parallel and pause for a single batch OK before final Submit. Switch to `auto_submit` only when you want hands-free submission.
+- **No CAPTCHA bypass & no chat passwords**: CAPTCHAs/2FA pause visibly in that worker's Preview tab; credentials use direct sign-in or T3 Code's `request_secret` card.
 
 ## License
 

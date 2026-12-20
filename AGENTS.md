@@ -1,46 +1,36 @@
 # job-pilot — T3 Code Agent Instructions
 
-`job-pilot` is a local-first, privacy-locked autonomous job discovery and computer-use application workspace fine-tuned for the **T3 Code** harness.
+`job-pilot` is a pure skill-driven, privacy-locked, **multi-agent swarm** workspace for autonomous job discovery and computer-use applications — fine-tuned for the **T3 Code** harness. No Python scripts, no scrapers, no external runtimes: everything runs natively through T3 Code's parallel agents (`delegate_task` / native subagents), live shared browser (`preview_*`), and Markdown state inside `private/`.
 
 ## 1. Non-Negotiable Privacy Rules
-1. **Everything personal lives inside `private/`** (CV PDFs, `profile.json`, `answers.json`, `preferences.json`, `tracker.sqlite`, tailored cover letters, screenshots). `private/` is strictly `.gitignore`d and blocked by `.githooks/pre-commit`.
-2. **NEVER copy personal data into tracked files**, commit messages, PR descriptions, or public templates.
-3. Before any `git commit` or `git push`, run:
-   ```bash
-   python3 scripts/apply.py check-privacy --staged
-   ```
+1. **Everything personal lives inside `private/`** (`private/cv/CV.pdf`, `private/profile.md`, `private/answers.md`, `private/preferences.md`, `private/applications.md`, `private/artifacts/`). `private/` is strictly `.gitignore`d and blocked by `.githooks/pre-commit`.
+2. **NEVER write personal data into tracked files**, commit messages, PR descriptions, or public `templates/`.
+3. Verify `git status --short` shows zero `private/` files before committing anything.
 
-## 2. How to Handle User Threads
-- **"Onboard my CV" / user attaches a CV** -> Follow `.agents/skills/cv-ingest/SKILL.md`.
-- **"Find jobs in `<area>` for `<role>` and keep applying"** -> Follow `.agents/skills/job-hunt/SKILL.md`.
-- **"Apply to `<URL>`"** -> Follow `.agents/skills/tailor-materials/SKILL.md` + `.agents/skills/job-apply/SKILL.md`.
-- **"Show my application pipeline / status"** -> Run `python3 scripts/apply.py report` and render `private/dashboard.html` via T3 Code's `html_preview` -> `html_render`.
-- **"Check for new jobs every day at 9am"** -> Use T3 Code's `schedule_task` to trigger the `job-hunt` skill on a schedule.
+## 2. Thread Routing
+- **User attaches or updates a CV** → Follow `.agents/skills/cv-ingest/SKILL.md`.
+- **"Find jobs in `<area>` for `<roles>` and keep applying"** → Follow `.agents/skills/job-hunt/SKILL.md` (launches parallel discovery + application swarm).
+- **"Apply to `<URL>`"** → Follow `.agents/skills/tailor-materials/SKILL.md` + `.agents/skills/job-apply/SKILL.md`.
+- **"Show my application pipeline / status"** → Read `private/applications.md` and render a live visual HTML dashboard using T3 Code's `html_preview` → `html_render`.
+- **"Check for new jobs every day / week"** → Use T3 Code's `schedule_task` to trigger `job-hunt` on a recurring schedule.
 
-## 3. T3 Code Harness Conventions
-- **Computer use / browser automation**: Always use T3 Code's shared `preview_*` browser tools (`preview_status` -> `preview_open` -> `preview_snapshot` -> `preview_act` -> `preview_wait_for`). Prefer `locator="aria-ref=<ref>"` from `preview_snapshot`. Use `preview_act(action="upload", paths=[...])` with **absolute paths** to attach `private/cv/CV.pdf` or generated cover-letter PDFs.
-- **Human-in-the-loop for logins & CAPTCHAs**: Never bypass CAPTCHAs, Cloudflare Turnstile, anti-bot gates, or 2FA. Leave the `preview_*` tab visible to the user, mark the job `needs_captcha_or_login`, ask the user to complete it in the Preview panel, and resume once they confirm.
-- **Secrets & credentials**: Never ask for passwords, PINs, or API tokens in plain chat. Either let the user sign in directly in the shared T3 Preview tab or call `request_secret`.
-- **Missing candidate facts**: Never fabricate experience, dates, visa status, or compensation answers. When a form asks something not in `private/profile.json` or `private/answers.json`, ask the user concisely, then immediately persist it with:
-  ```bash
-  python3 scripts/apply.py answers set --path <dotted.key> --value "<answer>"
-  # or for freeform questions:
-  python3 scripts/apply.py answers add-qa --question "<question>" --answer "<answer>" --tags "<tags>"
-  ```
-- **Deduplication**: Always check or register every job via `python3 scripts/apply.py jobs add ...` before tailoring or applying so no thread applies twice to the same role.
-- **Submission safety**: Respect `submission_mode` in `private/preferences.json`:
-  - `confirm_before_submit` (default): fill every field, upload documents, save a snapshot, mark `ready_to_submit`, and ask for a quick go-ahead before clicking the final Submit button.
-  - `auto_submit`: only when explicitly enabled by the user; submit automatically once all required fields are verified and grounded, then log confirmation proof.
+## 3. Swarm Architecture (Parallel Speed Without Collisions)
+Always use a **Coordinator + Parallel Worker Swarm** for multi-job runs:
+- **Coordinator (main thread)** is the **single writer** to `private/applications.md` and `private/answers.md` (prevents concurrent write races).
+- **Wave 1 — Parallel Discovery Scouts (3–5 concurrent workers)**: Fan out across distinct boards/sources (Ashby+Greenhouse, Lever+YC, LinkedIn, Wellfound/company pages) to find and pre-score roles in parallel.
+- **Wave 2 — Parallel Application Workers (3–6 concurrent workers)**: Assign each worker one shortlisted job URL and its own isolated artifact folder `private/artifacts/<company-slug>-<role-slug>/`.
+- **Tab isolation rule (CRITICAL)**: Every parallel worker opening a browser MUST call:
+  `preview_open(url="<job_url>", reuseExistingTab=false, open=true)`
+  and pass ONLY its own returned `tabId` to every subsequent `preview_snapshot`, `preview_act`, `preview_wait_for`, `preview_navigate`, and `t3_preview_close` call.
+- **Batched human-in-the-loop**: Collect all `ready_to_submit`, `needs_user_input`, and `needs_captcha_or_login` results from a wave and present **one concise grouped summary** to the user (instead of interrupting one job at a time). Save new answers once to `private/answers.md`, then unblock waiting workers in parallel.
+- **Delegation tool selection**: Follow T3 Code orchestration rules — use native subagents when workers use your own provider/model with no custom settings, or `delegate_task` (after calling `orchestrator_capabilities` once per thread) for cross-provider models, user-asked settings, or background fan-out past native slots. Never poll delegates; let completions wake you.
 
-## 4. Local CLI Quick Reference
-```bash
-python3 scripts/apply.py init
-python3 scripts/apply.py check-privacy --repo
-python3 scripts/apply.py answers missing
-python3 scripts/apply.py answers search --query "sponsorship"
-python3 scripts/apply.py jobs add --company "Acme" --role "SWE" --url "https://..." --location "Remote" --board "Ashby" --fit-score 85
-python3 scripts/apply.py jobs update --id 1 --status applied --notes "Submitted"
-python3 scripts/apply.py jobs stats
-python3 scripts/apply.py render-pdf --input private/artifacts/acme-swe/cover-letter.md --output private/artifacts/acme-swe/cover-letter.pdf
-python3 scripts/apply.py report --output private/dashboard.html
-```
+## 4. T3 Code Computer-Use & Safety Rules
+- **Browser automation**: Always use `preview_*` (`preview_status` → `preview_open` → `preview_snapshot` → `preview_act` → `preview_wait_for`). Prefer `locator="aria-ref=<ref>"`. Upload files via `preview_act(action="upload", paths=["/abs/path/to/private/cv/CV.pdf"])`.
+- **CAPTCHA, 2FA, and logins**: NEVER bypass CAPTCHAs, Cloudflare Turnstile, hCaptcha, reCAPTCHA, or anti-bot checks. Leave that worker's tab open (`needs_captcha_or_login`), ask the user to complete it in the Preview pane, and resume once confirmed.
+- **Secrets / passwords**: NEVER ask for passwords, PINs, or tokens in plain chat. Let the user sign in directly inside the visible Preview tab or call `request_secret`.
+- **Missing facts — ask once, remember forever**: Never fabricate experience, metrics, dates, visa status, or salary numbers. Ask the user concisely, append to `private/answers.md`, and reuse across all workers.
+- **Deduplication**: Always check `private/applications.md` before dispatching an application worker so no swarm ever applies twice to the same normalized URL or `Company + Role`.
+- **Submission safety**: Respect `Submission Mode` in `private/preferences.md`:
+  - `confirm_before_submit` (default): workers fill every field, attach documents, save a snapshot, leave their tab ready (`ready_to_submit`), and wait for batch user confirmation before clicking final Submit.
+  - `auto_submit`: only when explicitly enabled by the user; workers submit automatically once every required field is verified and grounded, then report confirmation proof back to the coordinator.
